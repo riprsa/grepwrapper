@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# build outputs
+dist/
+
+# bun
+.bun/
+
+# logs
+*.log
+
+# env
+.env
+.env.*
+
+# editor / os
+.DS_Store
+.vscode/
+.idea/

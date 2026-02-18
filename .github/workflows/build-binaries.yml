@@ -1,0 +1,54 @@
+name: Build standalone binaries
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install deps
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Build Node CLI bundle
+        run: bun run build
+
+      - name: Build standalone binary (unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist
+          bun build src/cli.ts --compile --outfile dist/grepwrapper
+
+      - name: Build standalone binary (windows)
+        if: runner.os == 'Windows'
+        run: |
+          bun build src/cli.ts --compile --outfile dist/grepwrapper.exe
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: grepwrapper-${{ runner.os }}
+          path: |
+            dist/cli.js
+            dist/grepwrapper
+            dist/grepwrapper.exe
+          if-no-files-found: ignore
