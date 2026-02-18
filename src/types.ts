@@ -1,8 +1,10 @@
 import { Type, type Static } from "@sinclair/typebox";
 
+const NumberLike = Type.Union([Type.Number(), Type.String()]);
+
 export const GrepFacetBucket = Type.Object({
   val: Type.String(),
-  count: Type.Number(),
+  count: NumberLike,
 });
 
 export const GrepFacets = Type.Object({
@@ -16,21 +18,21 @@ export const GrepContent = Type.Object({
 });
 
 export const GrepHit = Type.Object({
-  owner_id: Type.String(),
+  owner_id: Type.Union([Type.String(), Type.Number()]),
   repo: Type.String(),
   branch: Type.String(),
   path: Type.String(),
   content: GrepContent,
-  total_matches: Type.Number(),
+  total_matches: NumberLike,
 });
 
 export const GrepHits = Type.Object({
-  total: Type.Number(),
+  total: NumberLike,
   hits: Type.Array(GrepHit),
 });
 
 export const GrepSearchResponse = Type.Object({
-  time: Type.Number(),
+  time: NumberLike,
   facets: GrepFacets,
   hits: GrepHits,
 });
