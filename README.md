@@ -26,7 +26,9 @@ bunx grepwrapper search --q "QMD"
 
 ```bash
 bun install
-bun run search --q "QMD"
+bun run build
+npm link
+grepwrapper search --q "QMD"
 ```
 
 ## Usage

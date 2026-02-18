@@ -33,7 +33,7 @@ function parseArgs(argv: string[]) {
 }
 
 function usage() {
-  console.log(`grepapp-cli\n\nUsage:\n  bun run src/cli.ts search --q "QMD" [--case] [--words|--regexp] [--page 2]\n\nRules:\n  --words and --regexp are mutually exclusive\n  duplicate boolean flags (e.g. --regexp --regexp) are rejected\n\nExamples:\n  bun run src/cli.ts search --q "QMD - Query Markup Document"\n  bun run src/cli.ts search --q "QMD" --case --words --page 2\n  bun run src/cli.ts search --q "QMD" --case --regexp\n`);
+  console.log(`grepwrapper\n\nUsage:\n  grepwrapper search --q "QMD" [--case] [--words|--regexp] [--page 2]\n\nRules:\n  --words and --regexp are mutually exclusive\n  duplicate boolean flags (e.g. --regexp --regexp) are rejected\n\nExamples:\n  grepwrapper search --q "QMD - Query Markup Document"\n  grepwrapper search --q "QMD" --case --words --page 2\n  grepwrapper search --q "QMD" --case --regexp\n`);
 }
 
 async function main() {
