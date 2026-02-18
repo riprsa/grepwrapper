@@ -21,13 +21,24 @@ export function buildSearchUrl(params: SearchParams): string {
   return url.toString();
 }
 
+function isUsableFallbackPayload(value: unknown): value is TGrepSearchResponse {
+  const v = value as any;
+  return !!(
+    v &&
+    typeof v === "object" &&
+    v.hits &&
+    typeof v.hits === "object" &&
+    Array.isArray(v.hits.hits)
+  );
+}
+
 export async function searchGrepApp(params: SearchParams): Promise<TGrepSearchResponse> {
   const url = buildSearchUrl(params);
   const res = await fetch(url, {
     method: "GET",
     headers: {
       "accept": "application/json",
-      "user-agent": "grepapp-cli/0.1.0"
+      "user-agent": "grepwrapper/0.2.0"
     }
   });
 
@@ -35,10 +46,18 @@ export async function searchGrepApp(params: SearchParams): Promise<TGrepSearchRe
     throw new Error(`grep.app request failed: ${res.status} ${res.statusText}`);
   }
 
-  const json = await res.json();
-  if (!Value.Check(GrepSearchResponse, json)) {
-    throw new Error("grep.app response did not match expected TypeBox schema");
+  const json: unknown = await res.json();
+
+  // Strict mode first (default)
+  if (Value.Check(GrepSearchResponse, json)) {
+    return json;
   }
 
-  return json;
+  // Fallback mode: tolerate API type drift instead of hard-failing.
+  if (isUsableFallbackPayload(json)) {
+    console.warn("[grepwrapper] Warning: schema mismatch, falling back to permissive parsing.");
+    return json as TGrepSearchResponse;
+  }
+
+  throw new Error("grep.app response is unusable (schema mismatch and no fallback shape)");
 }
