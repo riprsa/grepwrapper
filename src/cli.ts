@@ -4,12 +4,20 @@ import { searchGrepApp } from "./api";
 function parseArgs(argv: string[]) {
   const out: Record<string, string | boolean> = {};
   const positional: string[] = [];
+  const seenFlags = new Set<string>();
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith("--")) {
       const key = a.slice(2);
       const next = argv[i + 1];
+
+      // Make duplicate boolean flags obvious (e.g. --regexp --regexp)
+      if (seenFlags.has(key) && (!next || next.startsWith("--"))) {
+        throw new Error(`Duplicate flag --${key} is not allowed. Use it once.`);
+      }
+      seenFlags.add(key);
+
       if (next && !next.startsWith("--")) {
         out[key] = next;
         i++;
@@ -25,7 +33,7 @@ function parseArgs(argv: string[]) {
 }
 
 function usage() {
-  console.log(`grepapp-cli\n\nUsage:\n  bun run src/cli.ts search --q "QMD" [--case] [--words] [--regexp] [--page 2]\n\nExamples:\n  bun run src/cli.ts search --q "QMD - Query Markup Document"\n  bun run src/cli.ts search --q "QMD" --words --page 2\n  bun run src/cli.ts search --q "QMD" --regexp\n`);
+  console.log(`grepapp-cli\n\nUsage:\n  bun run src/cli.ts search --q "QMD" [--case] [--words|--regexp] [--page 2]\n\nRules:\n  --words and --regexp are mutually exclusive\n  duplicate boolean flags (e.g. --regexp --regexp) are rejected\n\nExamples:\n  bun run src/cli.ts search --q "QMD - Query Markup Document"\n  bun run src/cli.ts search --q "QMD" --case --words --page 2\n  bun run src/cli.ts search --q "QMD" --case --regexp\n`);
 }
 
 async function main() {
@@ -57,11 +65,25 @@ async function main() {
     process.exit(1);
   }
 
+  const useWords = !!out.words;
+  const useRegexp = !!out.regexp;
+
+  // Explicitly allow:
+  //   --case --regexp
+  //   --case --words
+  // But ban:
+  //   --words --regexp
+  if (useWords && useRegexp) {
+    console.error("Invalid flags: --words and --regexp cannot be used together.");
+    console.error("Allowed: (--case + --words) OR (--case + --regexp)");
+    process.exit(1);
+  }
+
   const response = await searchGrepApp({
     q,
     case: !!out.case,
-    words: !!out.words,
-    regexp: !!out.regexp,
+    words: useWords,
+    regexp: useRegexp,
     page,
   });
 
