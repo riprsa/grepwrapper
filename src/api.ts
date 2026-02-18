@@ -38,7 +38,7 @@ export async function searchGrepApp(params: SearchParams): Promise<TGrepSearchRe
     method: "GET",
     headers: {
       "accept": "application/json",
-      "user-agent": "grepwrapper/0.2.0"
+      "user-agent": "grepwrapper/0.3.0"
     }
   });
 

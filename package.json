@@ -1,6 +1,6 @@
 {
   "name": "grepwrapper",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "private": false,
   "description": "CLI wrapper for grep.app API with TypeBox-validated responses",
